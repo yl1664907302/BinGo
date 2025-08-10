@@ -1,0 +1,13 @@
+db:
+#  conn_str: "root:123@/test?charset=utf8"
+
+web:
+  address: ":8080"
+
+log:
+  level: "info"
+
+# 精确到秒
+job:
+#  jobname:
+#    cron: "* * * * * *"
