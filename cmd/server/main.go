@@ -2,6 +2,7 @@ package main
 
 import (
 	"BinGo/internal/api"
+	"BinGo/internal/binlog"
 	"BinGo/internal/cli"
 	"BinGo/internal/config"
 	"BinGo/internal/db"
@@ -9,6 +10,7 @@ import (
 	"BinGo/internal/logger"
 	"BinGo/internal/web"
 	"context"
+	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
@@ -41,6 +43,29 @@ func main() {
 	if err != nil {
 		os.Exit(5)
 	}
+
+	// 初始化并启动 Binlog 同步（上游 -> 下游），放在 main，不占用路由层
+	binlogCfg := config.Main.Binlog
+	svc := binlog.NewService(binlog.ReplicatorConfig{
+		ServerID: binlogCfg.ServerID,
+		Host:     binlogCfg.Host,
+		Port:     binlogCfg.Port,
+		User:     binlogCfg.User,
+		Password: binlogCfg.Password,
+		Flavor:   binlogCfg.Flavor,
+		GTID:     binlogCfg.GTID,
+		Filename: binlogCfg.Filename,
+		Position: binlogCfg.Position,
+	})
+	if config.Main.Downstream.MySQL.Enable {
+		sink, err := binlog.NewMySQLSink(binlog.MySQLSinkConfig{DSN: config.Main.Downstream.MySQL.DSN})
+		if err != nil {
+			slog.Error("init downstream mysql sink error", slog.Any("error", err))
+			os.Exit(5)
+		}
+		svc.AddSink(sink)
+	}
+	svc.Start(ctx)
 
 	// Ignore errors; 出错自动os.Exit(5)
 	web.Run(ctx, api.Router)

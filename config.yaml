@@ -7,6 +7,24 @@ web:
 log:
   level: "info"
 
+# binlog server minimal config
+binlog:
+  server_id: 12345
+  host: "127.0.0.1"
+  port: 3306
+  user: "root"
+  password: "123456"
+  flavor: "mysql"
+  gtid: ""
+  filename: ""
+  position: 4
+  channel_size: 1024
+
+downstream:
+  mysql:
+    enable: false
+    dsn: "root:pass@tcp(127.0.0.1:3307)/"
+
 # 精确到秒
 job:
 #  jobname:

@@ -18,6 +18,24 @@ type Config struct {
 	DB struct {
 		ConnStr string `yaml:"conn_str"`
 	} `yaml:"db"`
+	Binlog struct {
+		ServerID uint32 `yaml:"server_id"`
+		Host     string `yaml:"host"`
+		Port     uint16 `yaml:"port"`
+		User     string `yaml:"user"`
+		Password string `yaml:"password"`
+		Flavor   string `yaml:"flavor"`
+		GTID     string `yaml:"gtid"`
+		Filename string `yaml:"filename"`
+		Position uint32 `yaml:"position"`
+		Channel  int    `yaml:"channel_size"`
+	} `yaml:"binlog"`
+	Downstream struct {
+		MySQL struct {
+			DSN    string `yaml:"dsn"`
+			Enable bool   `yaml:"enable"`
+		} `yaml:"mysql"`
+	} `yaml:"downstream"`
 	Job map[string]struct {
 		Cron string `yaml:"cron"`
 	} `yaml:"job"`
